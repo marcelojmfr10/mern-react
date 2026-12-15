@@ -1,10 +1,10 @@
-import { useDispatch, useSelector } from "react-redux";
 import { onOpenDateModal, onCloseDateModal } from "../store";
+import { useAppDispatch, useAppSelector } from "./useAppStore";
 
 export const useUiStore = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const { isDateModalOpen } = useSelector((state) => state.ui);
+  const { isDateModalOpen } = useAppSelector((state) => state.ui);
 
   const openDateModal = () => {
     dispatch(onOpenDateModal());
@@ -15,7 +15,11 @@ export const useUiStore = () => {
   };
 
   const toggleDateModal = () => {
-    isDateModalOpen ? closeDateModal() : openDateModal();
+    if (isDateModalOpen) {
+      closeDateModal();
+    } else {
+      openDateModal();
+    }
   };
 
   return {

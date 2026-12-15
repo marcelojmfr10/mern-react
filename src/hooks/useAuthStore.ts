@@ -1,4 +1,3 @@
-import { useDispatch, useSelector } from "react-redux";
 import { calendarApi } from "../../api";
 import {
   clearErrorMessage,
@@ -7,20 +6,26 @@ import {
   onLogout,
   onLogoutCalendar,
 } from "../store";
+import { getApiErrorMessage } from "../helpers";
+import type { AuthResponse, LoginCredentials, RegisterData } from "../types";
+import { useAppDispatch, useAppSelector } from "./useAppStore";
 
 export const useAuthStore = () => {
-  const { status, user, errorMessage } = useSelector((state) => state.auth);
-  const dispatch = useDispatch();
+  const { status, user, errorMessage } = useAppSelector((state) => state.auth);
+  const dispatch = useAppDispatch();
 
-  const startLogin = async ({ email, password }) => {
+  const startLogin = async ({ email, password }: LoginCredentials) => {
     dispatch(onChecking());
     try {
-      const { data } = await calendarApi.post("/auth", { email, password });
+      const { data } = await calendarApi.post<AuthResponse>("/auth", {
+        email,
+        password,
+      });
       localStorage.setItem("token", data.token);
-      localStorage.setItem("token-init-date", new Date().getTime());
+      localStorage.setItem("token-init-date", String(new Date().getTime()));
 
       dispatch(onLogin({ name: data.name, uid: data.uid }));
-    } catch (error) {
+    } catch {
       dispatch(onLogout("Credenciales incorrectas"));
       setTimeout(() => {
         dispatch(clearErrorMessage());
@@ -28,20 +33,20 @@ export const useAuthStore = () => {
     }
   };
 
-  const startRegister = async ({ email, password, name }) => {
+  const startRegister = async ({ email, password, name }: RegisterData) => {
     dispatch(onChecking());
     try {
-      const { data } = await calendarApi.post("/auth/new", {
+      const { data } = await calendarApi.post<AuthResponse>("/auth/new", {
         email,
         password,
         name,
       });
       localStorage.setItem("token", data.token);
-      localStorage.setItem("token-init-date", new Date().getTime());
+      localStorage.setItem("token-init-date", String(new Date().getTime()));
 
       dispatch(onLogin({ name: data.name, uid: data.uid }));
     } catch (error) {
-      dispatch(onLogout(error.response.data?.msg || "--"));
+      dispatch(onLogout(getApiErrorMessage(error)));
       setTimeout(() => {
         dispatch(clearErrorMessage());
       }, 10);
@@ -53,12 +58,12 @@ export const useAuthStore = () => {
     if (!token) return dispatch(onLogout());
 
     try {
-      const { data } = await calendarApi.get("/auth/renew");
+      const { data } = await calendarApi.get<AuthResponse>("/auth/renew");
       localStorage.setItem("token", data.token);
-      localStorage.setItem("token-init-date", new Date().getTime());
+      localStorage.setItem("token-init-date", String(new Date().getTime()));
 
       dispatch(onLogin({ name: data.name, uid: data.uid }));
-    } catch (error) {
+    } catch {
       localStorage.clear();
       dispatch(onLogout());
     }

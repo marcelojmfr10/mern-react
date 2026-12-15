@@ -1,8 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 
-export const useForm = (initialForm = {}, formValidations = {}) => {
-  const [formState, setFormState] = useState(initialForm);
-  const [formValidation, setFormValidation] = useState({});
+type FormValues = Record<string, string>;
+
+type FormValidations<T extends FormValues> = Partial<
+  Record<keyof T, [validate: (value: string) => boolean, errorMessage: string]>
+>;
+
+type FormValidation<T extends FormValues> = Partial<
+  Record<`${Extract<keyof T, string>}Valid`, string | null>
+>;
+
+export const useForm = <T extends FormValues>(
+  initialForm: T,
+  formValidations: FormValidations<T> = {},
+) => {
+  const [formState, setFormState] = useState<T>(initialForm);
+  const [formValidation, setFormValidation] = useState<FormValidation<T>>({});
 
   useEffect(() => {
     createValidators();
@@ -13,14 +26,12 @@ export const useForm = (initialForm = {}, formValidations = {}) => {
   }, [initialForm]);
 
   const isFormValid = useMemo(() => {
-    for (const formValue of Object.keys(formValidation)) {
-      if (formValidation[formValue] !== null) return false;
-    }
-
-    return true;
+    return Object.values(formValidation).every((value) => value === null);
   }, [formValidation]);
 
-  const onInputChange = ({ target }) => {
+  const onInputChange = ({
+    target,
+  }: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = target;
     setFormState({
       ...formState,
@@ -33,17 +44,20 @@ export const useForm = (initialForm = {}, formValidations = {}) => {
   };
 
   const createValidators = () => {
-    const formCheckedValues = {};
+    const formCheckedValues: Record<string, string | null> = {};
 
     for (const formField of Object.keys(formValidations)) {
-      const [fn, errorMessage] = formValidations[formField];
+      const validation = formValidations[formField];
+      if (!validation) continue;
+
+      const [fn, errorMessage] = validation;
 
       formCheckedValues[`${formField}Valid`] = fn(formState[formField])
         ? null
         : errorMessage;
     }
 
-    setFormValidation(formCheckedValues);
+    setFormValidation(formCheckedValues as FormValidation<T>);
   };
 
   return {
