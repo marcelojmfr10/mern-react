@@ -1,10 +1,10 @@
 import { dateFnsLocalizer } from "react-big-calendar";
 import { parse, format, startOfWeek, getDay } from "date-fns";
-import esES from "date-fns/locale/es";
+import { es } from "date-fns/locale/es";
 
 const locales = {
   // 'en-US': enUS,
-  es: esES,
+  es,
 };
 
 export const localizer = dateFnsLocalizer({

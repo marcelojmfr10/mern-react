@@ -1,10 +1,16 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+interface UiState {
+  isDateModalOpen: boolean;
+}
+
+const initialState: UiState = {
+  isDateModalOpen: false,
+};
+
 export const uiSlice = createSlice({
   name: "ui",
-  initialState: {
-    isDateModalOpen: false,
-  },
+  initialState,
   reducers: {
     onOpenDateModal: (state) => {
       state.isDateModalOpen = true;

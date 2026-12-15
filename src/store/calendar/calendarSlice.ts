@@ -1,5 +1,11 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { addHours } from "date-fns";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { CalendarEventData } from "../../types";
+
+interface CalendarState {
+  isLoadingEvents: boolean;
+  events: CalendarEventData[];
+  activeEvent: CalendarEventData | null;
+}
 
 // const tempEvent = {
 //   id: new Date().getTime(),
@@ -14,24 +20,29 @@ import { addHours } from "date-fns";
 //   }
 // }
 
+const initialState: CalendarState = {
+  isLoadingEvents: true,
+  events: [
+    //tempEvent
+  ],
+  activeEvent: null,
+};
+
 export const calendarSlice = createSlice({
   name: "calendar",
-  initialState: {
-    isLoadingEvents: true,
-    events: [
-      //tempEvent
-    ],
-    activeEvent: null,
-  },
+  initialState,
   reducers: {
-    onSetActiveEvent: (state, { payload }) => {
+    onSetActiveEvent: (
+      state,
+      { payload }: PayloadAction<CalendarEventData | null>,
+    ) => {
       state.activeEvent = payload;
     },
-    onAddNewEvent: (state, { payload }) => {
+    onAddNewEvent: (state, { payload }: PayloadAction<CalendarEventData>) => {
       state.events.push(payload);
       state.activeEvent = null;
     },
-    onUpdateEvent: (state, { payload }) => {
+    onUpdateEvent: (state, { payload }: PayloadAction<CalendarEventData>) => {
       state.events = state.events.map((event) => {
         if (event.id === payload.id) {
           return payload;
@@ -43,12 +54,15 @@ export const calendarSlice = createSlice({
     onDeleteEvent: (state) => {
       if (state.activeEvent) {
         state.events = state.events.filter(
-          (event) => event.id !== state.activeEvent.id,
+          (event) => event.id !== state.activeEvent?.id,
         );
         state.activeEvent = null;
       }
     },
-    onLoadEvents: (state, { payload = [] }) => {
+    onLoadEvents: (
+      state,
+      { payload = [] }: PayloadAction<CalendarEventData[] | undefined>,
+    ) => {
       state.isLoadingEvents = false;
       // state.events = payload;
       payload.forEach((event) => {

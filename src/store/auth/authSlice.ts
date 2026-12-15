@@ -1,24 +1,33 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { AuthStatus, User } from "../../types";
+
+interface AuthState {
+  status: AuthStatus;
+  user: User;
+  errorMessage: string | undefined;
+}
+
+const initialState: AuthState = {
+  status: "checking",
+  user: {},
+  errorMessage: undefined,
+};
 
 export const authSlice = createSlice({
   name: "auth",
-  initialState: {
-    status: "checking",
-    user: {},
-    errorMessage: undefined,
-  },
+  initialState,
   reducers: {
     onChecking: (state) => {
       state.status = "checking";
       state.user = {};
       state.errorMessage = undefined;
     },
-    onLogin: (state, { payload }) => {
+    onLogin: (state, { payload }: PayloadAction<User>) => {
       state.status = "authenticated";
       state.user = payload;
       state.errorMessage = undefined;
     },
-    onLogout: (state, { payload }) => {
+    onLogout: (state, { payload }: PayloadAction<string | undefined>) => {
       state.status = "not-authenticated";
       state.user = {};
       state.errorMessage = payload;
