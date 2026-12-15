@@ -35,6 +35,7 @@ describe("Pruebas en calendarSlice", () => {
       notes: "testing",
       start: new Date("2024-03-28 13:00:00"),
       end: new Date("2024-03-28 15:00:00"),
+      user: { _id: "abc", name: "Marcelo" },
     };
 
     const state = calendarSlice.reducer(
@@ -51,6 +52,7 @@ describe("Pruebas en calendarSlice", () => {
       notes: "testing",
       start: new Date("2024-03-28 13:00:00"),
       end: new Date("2024-03-28 15:00:00"),
+      user: { _id: "abc", name: "Marcelo" },
     };
 
     const state = calendarSlice.reducer(
@@ -74,7 +76,7 @@ describe("Pruebas en calendarSlice", () => {
     expect(state.isLoadingEvents).toBeFalsy();
     expect(state.events).toEqual(events);
 
-    const newState = calendarSlice.reducer(state, onLoadEvents(events));
+    calendarSlice.reducer(state, onLoadEvents(events));
     expect(state.events.length).toBe(events.length);
   });
 

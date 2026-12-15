@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { AppRouter } from "../../src/router/AppRouter";
 import { useAuthStore } from "../../src/hooks/useAuthStore";
 import { MemoryRouter } from "react-router";
-import { CalendarPage } from "../../src/calendar";
 
 jest.mock("../../src/hooks/useAuthStore");
 
@@ -10,13 +9,20 @@ jest.mock("../../src/calendar", () => ({
   CalendarPage: () => <h1>CalendarPage</h1>,
 }));
 
+// Cada prueba define sólo la parte del store que usa
+const mockStore = (store: Partial<ReturnType<typeof useAuthStore>>) => {
+  jest
+    .mocked(useAuthStore)
+    .mockReturnValue(store as ReturnType<typeof useAuthStore>);
+};
+
 describe("Pruebas en AppRouter", () => {
   const mockCheckAuthToken = jest.fn();
 
   beforeEach(() => jest.clearAllMocks());
 
   test("debe de mostrar la pantalla de carga y llamar checkAuthToken", () => {
-    useAuthStore.mockReturnValue({
+    mockStore({
       status: "checking",
       checkAuthToken: mockCheckAuthToken,
     });
@@ -26,7 +32,7 @@ describe("Pruebas en AppRouter", () => {
   });
 
   test("debe de mostar el login en caso de no estar autenticado", () => {
-    useAuthStore.mockReturnValue({
+    mockStore({
       status: "not-authenticated",
       checkAuthToken: mockCheckAuthToken,
     });
@@ -41,7 +47,7 @@ describe("Pruebas en AppRouter", () => {
   });
 
   test("debe de mostar el calendario si estamos autenticados", () => {
-    useAuthStore.mockReturnValue({
+    mockStore({
       status: "authenticated",
       checkAuthToken: mockCheckAuthToken,
     });

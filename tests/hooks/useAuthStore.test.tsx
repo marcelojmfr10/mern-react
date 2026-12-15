@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { authSlice } from "../../src/store";
+import { authSlice, type RootState } from "../../src/store";
 import { initialState, notAuthenticatedState } from "../fixtures/authStates";
 import { useAuthStore } from "../../src/hooks/useAuthStore";
 import { Provider } from "react-redux";
@@ -7,7 +7,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { testUserCredentials } from "../fixtures/testUser";
 import { calendarApi } from "../../api";
 
-const getMockStore = (initialState) => {
+const getMockStore = (initialState: RootState["auth"]) => {
   return configureStore({
     reducer: {
       auth: authSlice.reducer,
@@ -103,7 +103,7 @@ describe("Pruebas en useAuthStore", () => {
       ),
     });
 
-    const spy = jest.spyOn(calendarApi, "post").mockReturnValue({
+    const spy = jest.spyOn(calendarApi, "post").mockResolvedValue({
       data: {
         ok: true,
         uid: "algun-id",

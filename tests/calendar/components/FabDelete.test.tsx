@@ -4,13 +4,20 @@ import { useCalendarStore } from "../../../src/hooks/useCalendarStore";
 
 jest.mock("../../../src/hooks/useCalendarStore");
 
+// Cada prueba define sólo la parte del store que usa
+const mockStore = (store: Partial<ReturnType<typeof useCalendarStore>>) => {
+  jest
+    .mocked(useCalendarStore)
+    .mockReturnValue(store as ReturnType<typeof useCalendarStore>);
+};
+
 describe("Pruebas en FabDelete", () => {
   const mockStartDeletingEvent = jest.fn();
 
   beforeEach(() => jest.clearAllMocks());
 
   test("debe de mostrar el componente correctamente", () => {
-    useCalendarStore.mockReturnValue({
+    mockStore({
       hasEventSelected: false,
     });
 
@@ -23,7 +30,7 @@ describe("Pruebas en FabDelete", () => {
   });
 
   test("debe de mostrar el botón si hay un evento activo", () => {
-    useCalendarStore.mockReturnValue({
+    mockStore({
       hasEventSelected: true,
     });
 
@@ -33,7 +40,7 @@ describe("Pruebas en FabDelete", () => {
   });
 
   test("debe de llamar startDeletingEvent si hay evento activo", () => {
-    useCalendarStore.mockReturnValue({
+    mockStore({
       hasEventSelected: true,
       startDeletingEvent: mockStartDeletingEvent,
     });

@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { useUiStore } from "../../src/hooks";
 import { configureStore } from "@reduxjs/toolkit";
-import { uiSlice } from "../../src/store";
+import { uiSlice, type RootState } from "../../src/store";
 import { Provider } from "react-redux";
 
-const getMockStore = (initialState) => {
+const getMockStore = (initialState: RootState["ui"]) => {
   return configureStore({
     reducer: {
       ui: uiSlice.reducer,
@@ -42,7 +42,7 @@ describe("Pruebas en useUiStore", () => {
       ),
     });
 
-    const { isDateModalOpen, openDateModal } = result.current;
+    const { openDateModal } = result.current;
 
     act(() => {
       openDateModal();
