@@ -1,5 +1,11 @@
 import { addHours, differenceInSeconds } from "date-fns";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type SubmitEvent,
+} from "react";
 import Modal from "react-modal";
 import DatePicker, { registerLocale } from "react-datepicker";
 
@@ -9,6 +15,13 @@ import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 import { useUiStore, useCalendarStore } from "../../hooks";
 import { getEnvVariables } from "../../helpers";
+import type { CalendarEventDraft } from "../../types";
+
+// El DatePicker entrega null cuando se borra la fecha
+interface EventFormValues extends Omit<CalendarEventDraft, "start" | "end"> {
+  start: Date | null;
+  end: Date | null;
+}
 
 registerLocale("es", es);
 
@@ -34,7 +47,7 @@ export const CalendarModal = () => {
   // const [isOpen, setIsOpen] = useState(true);
   const [formSubmitted, setFormSubmitted] = useState(false);
 
-  const [formValues, setformValues] = useState({
+  const [formValues, setformValues] = useState<EventFormValues>({
     title: "",
     notes: "",
     start: new Date(),
@@ -53,14 +66,16 @@ export const CalendarModal = () => {
     }
   }, [activeEvent]);
 
-  const onInputChange = ({ target }) => {
+  const onInputChange = ({
+    target,
+  }: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setformValues({
       ...formValues,
       [target.name]: target.value,
     });
   };
 
-  const onDateChanged = (event, changing) => {
+  const onDateChanged = (event: Date | null, changing: "start" | "end") => {
     setformValues({
       ...formValues,
       [changing]: event,
@@ -72,13 +87,14 @@ export const CalendarModal = () => {
     closeDateModal();
   };
 
-  const onSubmit = async (event) => {
+  const onSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormSubmitted(true);
 
-    const difference = differenceInSeconds(formValues.end, formValues.start);
+    const { start, end } = formValues;
+    const difference = start && end ? differenceInSeconds(end, start) : NaN;
 
-    if (isNaN(difference) || difference <= 0) {
+    if (!start || !end || isNaN(difference) || difference <= 0) {
       Swal.fire("Fechas incorrectas", "Revisar las fechas ingresadas", "error");
       return;
     }
@@ -87,7 +103,7 @@ export const CalendarModal = () => {
 
     console.log(formValues);
 
-    await startSavingEvent(formValues);
+    await startSavingEvent({ ...formValues, start, end });
     closeDateModal();
     setFormSubmitted(false);
   };
@@ -122,7 +138,7 @@ export const CalendarModal = () => {
           <DatePicker
             locale={es}
             timeCaption="Hora"
-            minDate={formValues.start}
+            minDate={formValues.start ?? undefined}
             selected={formValues.end}
             className="form-control"
             onChange={(event) => onDateChanged(event, "end")}
@@ -150,10 +166,9 @@ export const CalendarModal = () => {
 
         <div className="form-group mb-2">
           <textarea
-            type="text"
             className="form-control"
             placeholder="Notas"
-            rows="5"
+            rows={5}
             name="notes"
             value={formValues.notes}
             onChange={onInputChange}

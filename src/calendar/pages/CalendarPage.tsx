@@ -1,4 +1,4 @@
-import { Calendar } from "react-big-calendar";
+import { Calendar, type View } from "react-big-calendar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import {
   CalendarEvent,
@@ -11,17 +11,18 @@ import {
 import { localizer, getMessagesES } from "../../helpers";
 import { useEffect, useState } from "react";
 import { useUiStore, useCalendarStore, useAuthStore } from "../../hooks";
+import type { CalendarEventData } from "../../types";
 
 export const CalendarPage = () => {
   const { openDateModal } = useUiStore();
   const { events, setActiveEvent, startLoadingEvents } = useCalendarStore();
   const { user } = useAuthStore();
 
-  const [lastView, setLastView] = useState(
-    localStorage.getItem("lastView") || "week",
+  const [lastView, setLastView] = useState<View>(
+    (localStorage.getItem("lastView") as View | null) || "week",
   );
 
-  const eventStyleGetter = (event, start, end, isSelected) => {
+  const eventStyleGetter = (event: CalendarEventData) => {
     const isMyEvent =
       user.uid === event.user._id || user.uid === event.user.uid;
 
@@ -37,15 +38,15 @@ export const CalendarPage = () => {
     };
   };
 
-  const onDoubleClick = (event) => {
+  const onDoubleClick = () => {
     openDateModal();
   };
 
-  const onSelect = (event) => {
+  const onSelect = (event: CalendarEventData) => {
     setActiveEvent(event);
   };
 
-  const onViewChanged = (event) => {
+  const onViewChanged = (event: View) => {
     localStorage.setItem("lastView", event);
     setLastView(event);
   };

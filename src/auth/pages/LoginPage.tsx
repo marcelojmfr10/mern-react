@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type SubmitEvent } from "react";
 import { useAuthStore, useForm } from "../../hooks";
 import "./LoginPage.css";
 import Swal from "sweetalert2";
@@ -31,12 +31,12 @@ export const LoginPage = () => {
     onInputChange: onRegisterInputChange,
   } = useForm(registerFormFields);
 
-  const loginSubmit = (event) => {
+  const loginSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     startLogin({ email: loginEmail, password: loginPassword });
   };
 
-  const registerSubmit = (event) => {
+  const registerSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (registerPassword !== registerPassword2) {
       Swal.fire("Error en registro", "Contraseñas no son iguales", "error");
